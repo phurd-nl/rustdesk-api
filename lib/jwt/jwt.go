@@ -45,6 +45,11 @@ func (s *Jwt) GenerateToken(userId uint) string {
 
 func (s *Jwt) ParseToken(tokenString string) (uint, error) {
 	token, err := jwt.ParseWithClaims(tokenString, &UserClaims{}, func(token *jwt.Token) (interface{}, error) {
+		// NextSession hardening: pin the signing method to HMAC so a forged token
+		// cannot request a different alg (algorithm-confusion defense-in-depth).
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected jwt signing method: %v", token.Header["alg"])
+		}
 		return s.Key, nil
 	})
 	if err != nil {

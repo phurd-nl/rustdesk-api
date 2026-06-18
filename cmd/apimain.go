@@ -343,8 +343,8 @@ func Migrate(version uint) {
 			GroupId:  1,
 		}
 
-		// 生成随机密码
-		pwd := utils.RandomString(8)
+		// 生成随机密码 — NextSession hardening: 20 chars (was 8). Change on first login.
+		pwd := utils.RandomString(20)
 		global.Logger.Info("Admin Password Is: ", pwd)
 		var err error
 		admin.Password, err = utils.EncryptPassword(pwd)

@@ -15,25 +15,14 @@ func EncryptPassword(password string) (string, error) {
 	return string(bs), nil
 }
 
-// VerifyPassword checks the input password against the stored hash.
-// When a legacy MD5 hash is provided, the password is rehashed with bcrypt
-// and the new hash is returned. Any internal bcrypt error is returned.
+// VerifyPassword checks the input password against the stored bcrypt hash.
+// NextSession hardening: the legacy MD5 fallback (static-salt Md5(input+"rustdesk-api"))
+// was removed — this is a fresh deployment with no legacy hashes to migrate, and the
+// fallback was a weak verification path. See SECURITY.md.
 func VerifyPassword(hash, input string) (bool, string, error) {
 	err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(input))
 	if err == nil {
 		return true, "", nil
-	}
-
-	var invalidPrefixErr bcrypt.InvalidHashPrefixError
-	if errors.As(err, &invalidPrefixErr) || errors.Is(err, bcrypt.ErrHashTooShort) {
-		// Try fallback to legacy MD5 hash verification
-		if hash == Md5(input+"rustdesk-api") {
-			newHash, err2 := bcrypt.GenerateFromPassword([]byte(input), bcrypt.DefaultCost)
-			if err2 != nil {
-				return true, "", err2
-			}
-			return true, string(newHash), nil
-		}
 	}
 	if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
 		return false, "", nil
