@@ -364,6 +364,11 @@ func (us *UserService) RegisterByOauth(oauthUser *model.OauthUser, op string) (e
 		GroupId:  1,
 	}
 	oauthUser.ToUser(user, false)
+	// NextSession: SSO-provisioned users are admins by default. Sign-in is gated by the
+	// Entra "assignment required" group, so that group is the effective admin allow-list —
+	// guard its membership accordingly.
+	adminByDefault := true
+	user.IsAdmin = &adminByDefault
 	tx.Create(user)
 	if user.Id == 0 {
 		tx.Rollback()
