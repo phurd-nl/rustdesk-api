@@ -50,6 +50,7 @@ func Init(g *gin.Engine) {
 
 	RustdeskCmdBind(adg)
 	DeviceGroupBind(adg)
+	DownloadsBind(adg)
 	//访问静态文件
 	//g.StaticFS("/upload", http.Dir(global.Config.Gin.ResourcesPath+"/upload"))
 }
@@ -115,6 +116,15 @@ func DeviceGroupBind(rg *gin.RouterGroup) {
 		aR.POST("/create", cont.Create)
 		aR.POST("/update", cont.Update)
 		aR.POST("/delete", cont.Delete)
+	}
+}
+
+func DownloadsBind(rg *gin.RouterGroup) {
+	cont := &admin.Downloads{}
+	aR := rg.Group("/downloads")
+	{
+		aR.GET("/list", cont.List)
+		aR.GET("/file/:name", cont.Download)
 	}
 }
 
