@@ -31,6 +31,9 @@ type Admin struct {
 	IdServerPort    int    `mapstructure:"id-server-port"`
 	RelayServerPort int    `mapstructure:"relay-server-port"`
 }
+type Downloads struct {
+	Path string `mapstructure:"path"`
+}
 type Config struct {
 	Lang       string `mapstructure:"lang"`
 	App        App
@@ -47,6 +50,7 @@ type Config struct {
 	Rustdesk   Rustdesk
 	Proxy      Proxy
 	Ldap       Ldap
+	Downloads  Downloads
 }
 
 func (a *Admin) Init() {

@@ -55,6 +55,8 @@ logger:
   path: "./runtime/log.txt"
   level: "info" #trace,debug,info,warn,error,fatal
   report-caller: true
+downloads:
+  path: "/srv/nextsession/downloads"
 proxy:
   enable: false
   host: "http://127.0.0.1:1080"
