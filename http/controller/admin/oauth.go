@@ -183,6 +183,12 @@ func (o *Oauth) Create(c *gin.Context) {
 		response.Fail(c, 101, errList[0])
 		return
 	}
+	// ClientSecret is optional on update (blank preserves the existing secret),
+	// but it is required on create.
+	if f.ClientSecret == "" {
+		response.Fail(c, 101, response.TranslateMsg(c, "ParamsError")+"client_secret")
+		return
+	}
 	u := f.ToOauth()
 	err := u.FormatOauthInfo()
 	if err != nil {

@@ -38,7 +38,24 @@ func (ct *UserToken) List(c *gin.Context) {
 		}
 		tx.Order("id desc")
 	})
+	// Mask the raw JWT before sending it to the browser. A live token is a
+	// stealable session, so only the List response is masked here; storage and
+	// validation are untouched, and Delete keys off id (not the token string).
+	for i := range res.UserTokens {
+		res.UserTokens[i].Token = maskToken(res.UserTokens[i].Token)
+	}
 	response.Success(c, res)
+}
+
+// maskToken returns a display-safe version of a token: the first 6 chars, an
+// ellipsis, and the last 4 chars (e.g. "eyJhbG…Q1CM"). Tokens shorter than 12
+// chars are fully masked.
+func maskToken(token string) string {
+	r := []rune(token)
+	if len(r) < 12 {
+		return "********"
+	}
+	return string(r[:6]) + "…" + string(r[len(r)-4:])
 }
 
 // Delete 删除
